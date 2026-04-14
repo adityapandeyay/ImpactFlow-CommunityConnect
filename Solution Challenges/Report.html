@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Community Connect | Report Need</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo">Community<span>Connect</span></div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="Report.html" class="active">Report Need</a></li>
+            <li><a href="map.html">Live Map</a></li>
+            <li><a href="volunteer.html">Volunteer</a></li>
+            <li><a href="ai-chat.html">AI Assistant</a></li>
+        </ul>
+    </nav>
+
+<section class="form-container">
+    <div class="form-card">
+        <h2>Report a Community Need</h2>
+        <p>Please provide details about the issue. Our AI will categorize it instantly.</p>
+
+        <form id="needForm">
+            <label>Category</label>
+            <select id="category" required>
+                <option value="medical">Medical Assistance</option>
+                <option value="infrastructure">Infrastructure (Water/Roads)</option>
+                <option value="education">Educational Support</option>
+                <option value="food">Food & Essentials</option>
+            </select>
+
+            <label>Location (Area/Neighborhood)</label>
+            <input type="text" id="location" placeholder="e.g. Wright Town, Jabalpur" required>
+
+            <label>Urgency Level (1-10)</label>
+            <input type="range" id="urgency" min="1" max="10" value="5">
+
+            <label>Detailed Description</label>
+            <textarea id="description" rows="4" placeholder="Describe the problem clearly..."></textarea>
+
+            <button type="submit" class="btn-primary">Submit Report</button>
+        </form>
+    </div>
+</section>
+
+    <footer class="footer">
+        <p>&copy; 2026 Community Connect | Sky Tech</p>
+    </footer>
+
+</body>
+</html>

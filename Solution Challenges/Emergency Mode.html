@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ImpactFlow</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --primary-color: #2563eb;
+  --primary-hover: #1d4ed8;
+  --secondary-color: #64748b;
+  --success-color: #10b981;
+  --warning-color: #f59e0b;
+  --error-color: #ef4444;
+  --background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  --card-bg: rgba(255, 255, 255, 0.95);
+  --shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  --border-radius: 16px;
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--background);
+  min-height: 100vh;
+  padding: 2rem;
+  line-height: 1.6;
+  color: #334155;
+  animation: pageLoad 0.8s ease-out;
+}
+
+h1 {
+  text-align: center;
+  font-size: 3rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--primary-color), #7c3aed);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 2rem;
+  animation: titleSlide 1s ease-out;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.card {
+  background: var(--card-bg);
+  backdrop-filter: blur(20px);
+  padding: 2rem;
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--primary-color), var(--success-color));
+  transform: scaleX(0);
+  transition: var(--transition);
+}
+
+.card:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+}
+
+.card:hover::before {
+  transform: scaleX(1);
+}
+
+.card h3 {
+  color: var(--primary-color);
+  margin-bottom: 1.5rem;
+  font-weight: 600;
+  font-size: 1.25rem;
+}
+
+input, select {
+  width: 100%;
+  padding: 0.875rem 1rem;
+  margin: 0.5rem 0;
+  border: 2px solid #e2e8f0;
+  border-radius: 12px;
+  font-size: 1rem;
+  transition: var(--transition);
+  background: rgba(255, 255, 255, 0.8);
+  font-family: inherit;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  transform: translateY(-1px);
+}
+
+button {
+  padding: 0.875rem 1.5rem;
+  margin-top: 1rem;
+  width: 100%;
+  background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+  color: white;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 1rem;
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+}
+
+button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: var(--transition);
+}
+
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+}
+
+button:hover::before {
+  left: 100%;
+}
+
+button:active {
+  transform: translateY(0);
+}
+
+.emergency {
+  background: linear-gradient(135deg, var(--error-color), #dc2626);
+  animation: pulse 2s infinite;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+}
+
+.emergency:hover {
+  box-shadow: 0 8px 20px rgba(239, 68, 68, 0.5);
+}
+
+.result {
+  margin-top: 2rem;
+  padding: 1.5rem;
+  border-radius: var(--border-radius);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05));
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  opacity: 0;
+  transform: translateY(20px);
+  transition: var(--transition);
+  backdrop-filter: blur(10px);
+  color: var(--success-color);
+  font-weight: 500;
+}
+
+.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+#chatbox {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  width: 380px;
+  background: var(--card-bg);
+  backdrop-filter: blur(20px);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  z-index: 1000;
+  animation: chatSlideIn 0.5s ease-out;
+  max-height: 500px;
+  display: flex;
+  flex-direction: column;
+}
+
+#chat {
+  flex: 1;
+  height: 200px;
+  overflow-y: auto;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: var(--border-radius) var(--border-radius) 0 0;
+}
+
+#chat::-webkit-scrollbar {
+  width: 6px;
+}
+
+#chat::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 3px;
+}
+
+#chat::-webkit-scrollbar-thumb {
+  background: var(--primary-color);
+  border-radius: 3px;
+}
+
+#chat::-webkit-scrollbar-thumb:hover {
+  background: var(--primary-hover);
+}
+
+#userInput {
+  flex: 0 0 auto;
+  padding: 0.875rem 1rem;
+  border: 2px solid #e2e8f0;
+  border-radius: 0 0 var(--border-radius) var(--border-radius);
+  font-size: 1rem;
+  width: 70%;
+  transition: var(--transition);
+  background: rgba(255, 255, 255, 0.8);
+  font-family: inherit;
+}
+
+#userInput:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+#chatbox button {
+  width: 28%;
+  border-radius: 0 0 var(--border-radius) 0;
+  margin: 0;
+  padding: 0.875rem;
+}
+
+.chat-input-container {
+  display: flex;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+@keyframes pageLoad {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes titleSlide {
+  from {
+    opacity: 0;
+    transform: translateY(-30px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes chatSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(100px) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  body {
+    padding: 1rem;
+  }
+
+  h1 {
+    font-size: 2rem;
+  }
+
+  .container {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  #chatbox {
+    width: calc(100vw - 2rem);
+    right: 1rem;
+    bottom: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  h1 {
+    font-size: 1.75rem;
+  }
+
+  .card {
+    padding: 1.5rem;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<h1> ImpactFlow System</h1>
+
+<div class="container">
+
+<div class="card">
+<h3>Add Volunteer</h3>
+<input id="vname" placeholder="Name">
+<input id="vskill" placeholder="Skill">
+<button onclick="addVolunteer()">Add Volunteer</button>
+</div>
+
+<div class="card">
+<h3>Add Task</h3>
+<input id="tname" placeholder="Task Name">
+<input id="tskill" placeholder="Required Skill">
+
+<select id="priority">
+<option value="low">Low</option>
+<option value="medium">Medium</option>
+<option value="high">High</option>
+</select>
+
+<button onclick="addTask()">Add Task</button>
+</div>
+
+</div>
+
+<button onclick="assignTask()">⚡ Smart Assign</button>
+
+<button class="emergency" onclick="emergencyMode()">🚨 Emergency Mode</button>
+
+<div id="result" class="result"></div>
+
+<footer style="text-align: center; padding: 2rem 0; color: var(--secondary-color); font-size: 0.875rem; margin-top: 3rem; border-top: 1px solid rgba(0, 0, 0, 0.1);">
+  © 2026 Community Connect | Sky Tech
+</footer>
+
+<script>
+  const volunteers = [];
+  const tasks = [];
+
+  function updateResult(message, type = 'success') {
+    const result = document.getElementById('result');
+    result.textContent = message;
+    result.className = 'result show';
+    if (type === 'error') {
+      result.style.background = 'linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(248, 113, 113, 0.05))';
+      result.style.borderColor = 'rgba(239, 68, 68, 0.2)';
+      result.style.color = '#ef4444';
+    } else {
+      result.style.background = 'linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05))';
+      result.style.borderColor = 'rgba(16, 185, 129, 0.2)';
+      result.style.color = 'var(--success-color)';
+    }
+  }
+
+  function addVolunteer() {
+    const name = document.getElementById('vname').value.trim();
+    const skill = document.getElementById('vskill').value.trim();
+
+    if (!name || !skill) {
+      return updateResult('Please enter both volunteer name and skill.', 'error');
+    }
+
+    volunteers.push({ name, skill });
+    document.getElementById('vname').value = '';
+    document.getElementById('vskill').value = '';
+    updateResult(`${name} has been added as a volunteer with skill ${skill}.`);
+  }
+
+  function addTask() {
+    const name = document.getElementById('tname').value.trim();
+    const skill = document.getElementById('tskill').value.trim();
+    const priority = document.getElementById('priority').value;
+
+    if (!name || !skill) {
+      return updateResult('Please enter both task name and required skill.', 'error');
+    }
+
+    tasks.push({ name, skill, priority });
+    document.getElementById('tname').value = '';
+    document.getElementById('tskill').value = '';
+    document.getElementById('priority').value = 'low';
+    updateResult(`${name} task added with ${priority} priority requiring ${skill}.`);
+  }
+
+  function assignTask() {
+    if (tasks.length === 0) {
+      return updateResult('No tasks available to assign.', 'error');
+    }
+    if (volunteers.length === 0) {
+      return updateResult('No volunteers available for assignment.', 'error');
+    }
+
+    const assignments = tasks.map((task) => {
+      const volunteer = volunteers.find((v) => v.skill.toLowerCase() === task.skill.toLowerCase());
+      return volunteer
+        ? `${task.name} → ${volunteer.name} (${task.priority} priority)`
+        : `${task.name} → No matching volunteer found`; 
+    });
+
+    updateResult(assignments.join(' \n'));
+  }
+
+  function emergencyMode() {
+    updateResult('Emergency mode activated! Prepare your response team immediately.', 'error');
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Community Connect | Live Map</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo">Community<span>Connect</span></div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="Report.html">Report Need</a></li>
+            <li><a href="map.html" class="active">Live Map</a></li>
+            <li><a href="volunteer.html">Volunteer</a></li>
+            <li><a href="ai-chat.html">AI Assistant</a></li>
+        </ul>
+    </nav>
+
+<section class="map-section">
+    <div class="map-header">
+        <h1>Live Community Needs Map</h1>
+        <p>Real-time hotspots showing where help is needed most.</p>
+    </div>
+    <div class="location-panel">
+        <span>Center the map on your location:</span>
+        <button id="locateBtn">Use My Location</button>
+        <p class="location-message" id="locationMessage">Allow location access to center the map on where you are.</p>
+    </div>
+    <div id="map" style="height: 500px; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);"></div>
+</section>
+
+    <footer class="footer">
+        <p>&copy; 2026 Community Connect | Sky Tech</p>
+    </footer>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize map centered on Jabalpur, India (example location)
+    const map = L.map('map').setView([23.1815, 79.9864], 12);
+
+    // Add OpenStreetMap tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    const userLayer = L.layerGroup().addTo(map);
+    const locationMessage = document.getElementById('locationMessage');
+    const locateBtn = document.getElementById('locateBtn');
+
+    function showLocationMessage(text, isError = false) {
+        locationMessage.textContent = text;
+        locationMessage.style.color = isError ? '#dc3545' : '#555';
+    }
+
+    function setUserLocation(lat, lng) {
+        userLayer.clearLayers();
+        L.circle([lat, lng], {
+            color: '#ff4d4d',
+            fillColor: '#ff7f7f',
+            fillOpacity: 0.6,
+            radius: 80
+        })
+        .addTo(userLayer)
+        .bindPopup('You are here.')
+        .openPopup();
+        map.setView([lat, lng], 13);
+    }
+
+    locateBtn.addEventListener('click', () => {
+        if (!navigator.geolocation) {
+            showLocationMessage('Geolocation is not supported by your browser.', true);
+            return;
+        }
+
+        showLocationMessage('Finding your location...');
+        navigator.geolocation.getCurrentPosition(
+            position => {
+                const { latitude, longitude } = position.coords;
+                setUserLocation(latitude, longitude);
+                showLocationMessage(`Centered on your location (${latitude.toFixed(4)}, ${longitude.toFixed(4)}).`);
+            },
+            () => {
+                showLocationMessage('Could not retrieve your location. Please allow location access.', true);
+            },
+            {
+                enableHighAccuracy: true,
+                timeout: 10000,
+                maximumAge: 0
+            }
+        );
+    });
+
+    // Sample community needs markers
+    const needs = [
+        { lat: 23.18, lng: 79.95, title: 'Medical Assistance Needed', desc: 'Urgent medical supplies required' },
+        { lat: 23.16, lng: 79.93, title: 'Food Distribution', desc: 'Food packages for families' },
+        { lat: 23.20, lng: 79.98, title: 'Educational Support', desc: 'School supplies needed' }
+    ];
+
+    needs.forEach(need => {
+        L.marker([need.lat, need.lng])
+            .addTo(map)
+            .bindPopup(`<b>${need.title}</b><br>${need.desc}`);
+    });
+
+    // Add a legend
+    const legend = L.control({position: 'bottomright'});
+    legend.onAdd = function(map) {
+        const div = L.DomUtil.create('div', 'info legend');
+        div.innerHTML = '<h4>Community Needs</h4><div style="background:red;width:10px;height:10px;display:inline-block;margin-right:5px;"></div> Urgent<br><div style="background:orange;width:10px;height:10px;display:inline-block;margin-right:5px;"></div> High<br><div style="background:yellow;width:10px;height:10px;display:inline-block;margin-right:5px;"></div> Medium';
+        return div;
+    };
+    legend.addTo(map);
+});
+</script>
+
+</body>
+</html>
